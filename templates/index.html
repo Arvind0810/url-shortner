@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linkly - Premium URL Shortener</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --surface-color: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 0;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .glass-panel {
+            background: var(--surface-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            margin-bottom: 2rem;
+        }
+
+        .form-control form {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-control input[type="url"] {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.875rem 1.25rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-control input[type="url"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        .form-control input[type="submit"] {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control input[type="submit"]:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4);
+        }
+
+        .form-control input[type="submit"]:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .form-control input[type="submit"]:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            font-size: 1rem;
+        }
+
+        .short-url-link {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .short-url-link:hover {
+            color: #93c5fd;
+            text-decoration: underline;
+        }
+
+        .original-url {
+            color: var(--text-muted);
+            max-width: 400px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+            opacity: 0;
+        }
+
+        tr.new-row {
+            animation: fadeIn 0.5s ease forwards;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header fade-in" style="animation-delay: 0s;">
+            <h1 class="page-title">Linkly</h1>
+            <p class="page-subtitle">Shorten your links with style.</p>
+        </div>
+
+        <div class="glass-panel fade-in" style="animation-delay: 0.1s;">
+            <div class="form-control">
+                <form id="url-form">
+                    <input type="url" id="url-input" name="url-input" placeholder="Paste your long URL here..." required>
+                    <input type="submit" id="submit-btn" value="Shorten">
+                </form>
+            </div>
+        </div>
+
+        <div class="glass-panel fade-in" style="animation-delay: 0.2s;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Short Link</th>
+                        <th>Original URL</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById("table-body");
+        const form = document.getElementById("url-form");
+        const urlInput = document.getElementById("url-input");
+        const submitBtn = document.getElementById("submit-btn");
+
+        // Helper to append a row
+        function appendRow(item, isNew = false) {
+            const shortLink = window.location.origin + "/" + item.Key;
+            const rowHTML = `
+                <tr class="${isNew ? 'new-row' : ''}">
+                    <td>
+                        <a href="/${item.Key}" class="short-url-link" target="_blank">${shortLink}</a>
+                    </td>
+                    <td>
+                        <span class="original-url" title="${item.Url}">${item.Url}</span>
+                    </td>
+                </tr>
+            `;
+            if (isNew) {
+                tableBody.insertAdjacentHTML('afterbegin', rowHTML);
+            } else {
+                tableBody.insertAdjacentHTML('beforeend', rowHTML);
+            }
+            
+            // Remove 'new-row' class after animation so it doesn't stay highlighted forever
+            if (isNew) {
+                setTimeout(() => {
+                    const row = tableBody.firstElementChild;
+                    if(row) row.classList.remove('new-row');
+                }, 2000);
+            }
+        }
+
+        // Fetch existing URLs on load
+        async function fetchUserData() {
+            try {
+                const response = await fetch("/get-urls");
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+                
+                const data = await response.json();
+                tableBody.innerHTML = ""; // Clear existing just in case
+                
+                if (data && data.length > 0) {
+                    // Show newest links at the top (optional, assuming data returns in order of insertion)
+                    data.reverse().forEach((dt) => appendRow(dt));
+                } else {
+                    tableBody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--text-muted); padding: 2rem;">No links created yet.</td></tr>`;
+                }
+            } catch (error) {
+                console.error("Fetch operation failed:", error);
+                tableBody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: #ef4444; padding: 2rem;">Failed to load links.</td></tr>`;
+            }
+        }
+
+        // Handle Form Submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent page reload
+            
+            const originalUrl = urlInput.value;
+            if (!originalUrl) return;
+
+            // Update UI to loading state
+            submitBtn.value = "Working...";
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch("/create-url", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ Url: originalUrl })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const newUrlData = await response.json();
+                
+                // If table previously showed "No links", clear it
+                if(tableBody.innerHTML.includes("No links created yet.")) {
+                    tableBody.innerHTML = "";
+                }
+
+                // Add the new row to the table with animation
+                appendRow(newUrlData, true);
+                
+                // Reset form
+                form.reset();
+
+            } catch (error) {
+                console.error("Failed to create URL:", error);
+                alert("Failed to shorten the URL. Please try again.");
+            } finally {
+                // Restore button
+                submitBtn.value = "Shorten";
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Initialize
+        fetchUserData();
+    </script>
+</body>
+</html>
